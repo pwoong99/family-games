@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 집 보드게임 놀이터</title>
+<meta name="claude:search" content="아빠와 딸이 태블릿으로 함께 하는 보드게임 모음. 알록달록 숫자 타일 대결(루미큐브 규칙), 비밀 숫자 코드(다빈치 코드 규칙), 윷놀이로 가는 첫 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 주말 거실에서 "오늘은 뭐 할까?" 하고 고르는 놀이 상자
+   IDEA: 장난감 선반에 놓인 게임 상자 세 개
+   COLOUR and TYPE: 크림 바탕, 게임마다 분홍·먹색·초록 상자 / Jua 제목, Gowun Dodum 본문 */
+:root{--bg:#fff6ec;--ink:#3a2a2f;--soft:#9a8288;--pink:#ff6f98}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle,#ffe2cf 1.6px,transparent 1.8px) 0 0/24px 24px,var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,5vh,56px) 18px 40px;display:flex;flex-direction:column;align-items:center}
+h1{font-family:Jua;font-weight:400;font-size:clamp(32px,5.5vw,48px);margin:8px 0 2px;text-align:center}
+.sub{color:var(--soft);margin:0 0 26px;text-align:center;font-size:18px}
+.hello{font-family:Jua;font-size:20px;color:var(--pink);margin-bottom:6px;min-height:1em}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
+@media (max-width:760px){.shelf{grid-template-columns:1fr}}
+.box{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 7px 0 #f0dccd,0 12px 30px rgba(180,120,90,.14);transition:transform .12s}
+.box:active{transform:translateY(5px);box-shadow:0 2px 0 #f0dccd}
+.art{height:170px;display:flex;align-items:center;justify-content:center;gap:7px;position:relative}
+.info{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column;gap:4px}
+.info h2{font-family:Jua;font-weight:400;font-size:25px;margin:0}
+.info p{margin:0;color:var(--soft);font-size:16px}
+.go{margin-top:auto;padding-top:12px;font-family:Jua;font-size:18px}
+.chip{display:inline-block;font-family:Jua;font-size:14px;padding:2px 10px;border-radius:99px;background:#fff3cf;margin-right:4px}
+/* 그림: 숫자 타일 */
+.a1{background:linear-gradient(#ffe3ec,#ffd0de)}
+.t{width:46px;height:62px;border-radius:9px;background:linear-gradient(#fffdf9,#fff1df);box-shadow:0 3px 0 #e2c6ad;display:grid;place-items:center;font-family:Jua;font-size:30px;animation:bob 2.6s ease-in-out infinite}
+.t:nth-child(2){animation-delay:.2s}.t:nth-child(3){animation-delay:.4s}.t:nth-child(4){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+/* 그림: 비밀 코드 */
+.a2{background:linear-gradient(#e9e4f2,#d9d2e8)}
+.k{width:46px;height:64px;border-radius:8px;display:grid;place-items:center;font-family:Jua;font-size:30px;animation:bob 2.6s ease-in-out infinite}
+.k:nth-child(2){animation-delay:.2s}.k:nth-child(3){animation-delay:.4s}.k:nth-child(4){animation-delay:.6s}
+.k.b{background:#2a2630;color:#fff;box-shadow:0 3px 0 #0d0b0f}
+.k.w{background:#fffdf8;color:#2d2a33;box-shadow:0 3px 0 #d8c6b4}
+.k.q{opacity:.75}
+/* 그림: 윷 */
+.a3{background:linear-gradient(#e2f6e9,#cdeedb)}
+.yut{width:24px;height:120px;border-radius:12px;background:linear-gradient(90deg,#d9a066,#f4cf9c 45%,#d9a066);box-shadow:0 3px 0 #a87442;animation:toss 2.4s ease-in-out infinite;position:relative}
+.yut.f{background:linear-gradient(90deg,#c58950,#e3b27b 45%,#c58950)}
+.yut.f::before,.yut.f::after{content:"✕";position:absolute;left:50%;transform:translateX(-50%);color:#7a4a22;font-size:13px}
+.yut.f::before{top:24px}.yut.f::after{bottom:24px}
+.yut:nth-child(2){animation-delay:.15s}.yut:nth-child(3){animation-delay:.3s}.yut:nth-child(4){animation-delay:.45s}
+@keyframes toss{40%{transform:translateY(-18px) rotate(12deg)}70%{transform:translateY(0) rotate(-4deg)}}
+.c0{color:#e63950}.c1{color:#2a74e0}.c2{color:#ee8a00}.c3{color:#2d2a33}
+.ext{position:absolute;top:12px;right:14px;font-family:Jua;font-size:13px;background:#fff;border-radius:99px;padding:2px 10px;color:var(--soft)}
+.maker{margin-top:28px;color:var(--soft);font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hello" id="hello"></div>
+  <h1>우리 집 보드게임 놀이터</h1>
+  <p class="sub">오늘은 무슨 놀이를 할까요? 골라서 눌러 보세요</p>
+  <div class="shelf">
+    <a class="box" href="./tile-duel/">
+      <div class="art a1"><div class="t c0">7</div><div class="t c1">7</div><div class="t c2">7</div><div class="t" style="background:linear-gradient(#fffdf9,#fff1df)"><span style="background:conic-gradient(#ff5f7e,#ffb347,#ffe066,#6ee7a8,#5ab8ff,#b48cff,#ff5f7e);-webkit-background-clip:text;background-clip:text;color:transparent">★</span></div></div>
+      <div class="info"><h2>알록달록 숫자 타일 대결</h2>
+        <p>같은 숫자, 이어지는 숫자를 묶어서 내 타일을 먼저 다 내려놓아요</p>
+        <div><span class="chip">2명</span><span class="chip">각자 태블릿</span></div>
+        <div class="go" style="color:#ff6f98">놀러 가기 →</div></div>
+    </a>
+    <a class="box" href="./secret-code/">
+      <div class="art a2"><div class="k b">3</div><div class="k w q">?</div><div class="k b q">?</div><div class="k w">10</div></div>
+      <div class="info"><h2>비밀 숫자 코드</h2>
+        <p>숨어 있는 검정·하양 숫자를 추리해서 상대 코드를 먼저 다 열어요</p>
+        <div><span class="chip">2명</span><span class="chip">각자 태블릿</span><span class="chip">🔍 추리 도우미</span></div>
+        <div class="go" style="color:#6b5aa6">놀러 가기 →</div></div>
+    </a>
+    <a class="box" href="https://script.google.com/macros/s/AKfycbx53EQAYuJuPymCXY9a0xC_aw0uVeq0B-r23uNVWERw_zoq-545ew8VVo2vshXeqXxZQg/exec" target="_blank" rel="noopener">
+      <div class="art a3"><span class="ext">새 창</span><div class="yut"></div><div class="yut f"></div><div class="yut"></div><div class="yut"></div></div>
+      <div class="info"><h2>오윤슬 윷놀이</h2>
+        <p>윷을 던져 말을 옮겨요. 한 태블릿에서 번갈아 던져요</p>
+        <div><span class="chip">2~8명</span><span class="chip">한 기기</span></div>
+        <div class="go" style="color:#1f9a62">놀러 가기 →</div></div>
+    </a>
+  </div>
+  <div class="maker">v1.0 · 만든이 푸르이든</div>
+</main>
+<script>
+try{const p=JSON.parse(localStorage.getItem('td_profile')||'null');if(p&&p.name) document.getElementById('hello').textContent=`${p.av||''} ${p.name}, 반가워요!`}catch(e){}
+</script>
+</body>
+</html>
