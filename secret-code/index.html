@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>비밀 숫자 코드</title>
-<meta name="claude:search" content="두 사람이 각자 태블릿으로 같은 방에 들어가 하는 숫자 추리 게임(다빈치 코드 규칙). 검은색·흰색 숫자 타일 0~11을 작은 수부터 늘어놓고, 상대의 숨은 타일 숫자를 맞혀 먼저 상대 코드를 모두 열면 이긴다. 추리 도우미가 될 수 있는 숫자를 알려 준다.">
+<meta name="claude:search" content="두 사람이 각자 태블릿으로 같은 방에 들어가 하는 숫자 추리 게임(다빈치 코드 규칙). 검은색·흰색 숫자 타일 0~11을 작은 수부터 늘어놓고, 상대의 숨은 타일 숫자를 맞혀 먼저 상대 코드를 모두 열면 이긴다. 별 타일은 내가 고른 자리에 놓는다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .tile.newin{animation:drop .6s ease both}
 @keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
-.cand{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-family:Jua;font-size:13px;color:var(--soft);white-space:nowrap}
 .gap{width:22px;height:calc(var(--tw)*1.4);border:3px dashed var(--pink);border-radius:10px;flex:none;cursor:pointer;background:rgba(255,227,236,.6);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{background:rgba(255,111,152,.35)}}
 
@@ -153,7 +152,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(28px,5vw,40px);margin:6px 0 2
 .rmeta{color:var(--soft);font-size:15px}
 .loglist{text-align:left;margin:10px 0 0;padding:0;list-style:none;max-height:40dvh;overflow:auto}
 .loglist li{padding:6px 4px;border-bottom:2px dashed var(--line)}
-#toast{position:fixed;left:50%;top:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(560px,92vw)}
+#toast{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(560px,92vw)}
 #toast div{background:#fff;border-radius:16px;padding:10px 16px;font-family:Jua;font-size:19px;box-shadow:0 8px 22px rgba(120,80,60,.22);animation:fade .2s;text-align:center}
 #toast div.bad{background:#fff0f2;color:var(--red)}
 #toast div.ok{background:var(--mint2);color:#13805f}
@@ -166,7 +165,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(28px,5vw,40px);margin:6px 0 2
 <div id="app"></div>
 <div id="toast"></div>
 <script type="module">
-const VER='v1.01';
+const VER='v1.1';
 const CFG={apiKey:"AIzaSyD4CIUitbAtrNVc9rwnojFrTPlljwzp1l4",authDomain:"webapp-hub-64b0d.firebaseapp.com",projectId:"webapp-hub-64b0d",storageBucket:"webapp-hub-64b0d.firebasestorage.app",messagingSenderId:"114748294567",appId:"1:114748294567:web:306ff643b1c06c282fe282"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const COL='secretCode_rooms';
@@ -212,7 +211,7 @@ function placeTile(row,t,open,pos){
 /* ───────── 게임 상태 ───────── */
 function freshPlayer(){return {id:myId,name:profile.name||'나',av:profile.av,row:[]}}
 function newRoomState(){
-  return {phase:'lobby',settings:{star:false,helper:true,hand:4},players:[freshPlayer(),null],pool:[],turn:0,step:'draw',pending:null,starOpen:false,
+  return {phase:'lobby',settings:{star:false,hand:4},players:[freshPlayer(),null],pool:[],turn:0,step:'draw',pending:null,starOpen:false,
     wrong:{},log:[],ev:null,evNo:0,stats:[[0,0],[0,0]],gameNo:0,startAt:0,pausedMs:0,paused:null,games:[],result:null,firstNext:-1,createdAt:Date.now()};
 }
 function event(s,e){s.evNo=(s.evNo||0)+1;s.ev={...e,no:s.evNo};s.log.unshift({...e,no:s.evNo,at:Date.now()});s.log=s.log.slice(0,40)}
@@ -223,11 +222,11 @@ function deal(s){
     P.row=[];
     const mine=all.splice(0,s.settings.hand||4);
     mine.filter(t=>!isStar(t)).sort((a,b)=>a-b).forEach(t=>placeTile(P.row,t,false));
-    mine.filter(isStar).forEach(t=>placeTile(P.row,t,false,Math.floor(Math.random()*(P.row.length+1))));
+    P.stash=mine.filter(isStar);
   });
   s.pool=all;
   s.turn=s.firstNext>=0?s.firstNext:Math.floor(Math.random()*2);
-  s.step='draw';s.pending=null;s.wrong={};s.log=[];s.stats=[[0,0],[0,0]];s.result=null;s.paused=null;
+  s.step=s.players.some(P=>P.stash.length)?'setup':'draw';s.pending=null;s.wrong={};s.log=[];s.stats=[[0,0],[0,0]];s.result=null;s.paused=null;
   s.gameNo=(s.gameNo||0)+1;s.startAt=Date.now();s.pausedMs=0;s.phase='play';
   event(s,{k:'start',p:s.turn});
 }
@@ -283,6 +282,11 @@ const BE={
     }
     throw new Error('방 번호를 만들지 못했어요');
   },
+  async getOnce(code){
+    await fb();
+    const snap=await F.getDoc(F.doc(db,COL,code));
+    return snap.exists()?JSON.parse(snap.data().state):null;
+  },
   async listen(code,cb,err){
     await fb();
     return F.onSnapshot(F.doc(db,COL,code),snap=>cb(snap.exists()?JSON.parse(snap.data().state):null),err);
@@ -306,10 +310,11 @@ if(location.hash==='#local'){
   const fire=c=>(subs[c]||[]).forEach(f=>setTimeout(()=>f(clone(mem[c])),0));
   Object.assign(BE,{
     async create(){const c=String(1000+Math.floor(Math.random()*9000));mem[c]=newRoomState();fire(c);return c},
+    async getOnce(c){return mem[c]?clone(mem[c]):null},
     async listen(c,cb){(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(mem[c]?clone(mem[c]):null),0);return()=>{subs[c]=[]}},
     async mutate(c,fn){const s=clone(mem[c]);if(fn(s)===false) return false;mem[c]=s;fire(c);return s}
   });
-  window.__sc={mem,setMe:id=>{myId=id},get state(){return state},get code(){return roomCode},get me(){return me},BE,act,candidates,resnap:()=>fire(roomCode)};
+  window.__sc={mem,setMe:id=>{myId=id},get state(){return state},get code(){return roomCode},get me(){return me},BE,act,resnap:()=>fire(roomCode)};
 }
 
 /* ───────── 효과음 ───────── */
@@ -344,7 +349,8 @@ function toggleFS(){
 let roomCode=null,state=null,me=-1,unsub=null;
 function showHome(){
   leaveRoom(false);
-  const recent=LS.get('recent',[]).slice(0,4);
+  // 이어서 하기: 하다가 멈춘(게임 중인) 방만. 기록 없는 예전 방은 저장소에서 확인해요
+  const recent=LS.get('recent',[]).filter(r=>r.phase==='play'||r.phase==null).slice(0,6);
   $('#app').innerHTML=`<div class="home">
     <div class="logo">${tileHTML(4)}${tileHTML(11,{show:false})}${tileHTML(14)}${tileHTML(19,{show:false})}</div>
     <h1>비밀 숫자 코드</h1>
@@ -361,7 +367,7 @@ function showHome(){
         <input class="inp code" id="cd" inputmode="numeric" maxlength="4" placeholder="0000">
         <button class="btn sky" id="jn" style="flex:1">🚪 방 번호로 들어가기</button>
       </div>
-      ${recent.length?`<div style="margin-top:16px;font-family:Jua;color:var(--soft)">이어서 하기</div><div class="recent">${recent.map(r=>`<button data-room="${r.code}"><span class="j">방 ${r.code}</span><span style="color:var(--soft);font-size:14px">${esc(r.with||'')} · ${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span></button>`).join('')}</div>`:''}
+      ${recent.length?`<div id="rch" style="margin-top:16px;font-family:Jua;color:var(--soft)">이어서 하기</div><div class="recent" id="rcl">${recent.map(r=>`<button data-room="${r.code}"><span class="j">방 ${r.code}</span><span style="color:var(--soft);font-size:14px">${esc(r.with||'')} · ${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span></button>`).join('')}</div>`:''}
     </div>
     <div class="row" style="margin-top:16px;justify-content:center"><button class="btn sm yel" id="rec">📜 대전 기록</button><button class="btn sm" id="rl">❓ 놀이 방법</button><button class="btn sm" id="fs">⛶ 전체 화면</button><a class="btn sm" href="../" style="text-decoration:none">🎲 게임 모음</a></div>
     <div class="maker">${VER} · 만든이 푸르이든</div>
@@ -375,6 +381,23 @@ function showHome(){
   $('#cd').onkeydown=e=>{if(e.key==='Enter') $('#jn').click()};
   document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{if(need()) enterRoom(b.dataset.room)});
   $('#rl').onclick=showRules;$('#fs').onclick=toggleFS;$('#rec').onclick=()=>showRecords(null);
+  checkRecent();
+}
+// 이어서 하기 목록의 방이 정말 게임 중인지 저장소에서 확인 (끝났거나 대기실이면 목록에서 빼요)
+async function checkRecent(){
+  const btns=[...document.querySelectorAll('#rcl [data-room]')];
+  await Promise.all(btns.map(async b=>{
+    const code=b.dataset.room;let ph=null;
+    try{const s=await BE.getOnce(code);ph=s?s.phase:'gone'}catch(e){return}
+    setPhase(code,ph);
+    if(ph!=='play') b.remove();
+  }));
+  if(!document.querySelector('#rcl [data-room]')){const h=$('#rch'),l=$('#rcl');if(h) h.remove();if(l) l.remove()}
+  const extra=[...document.querySelectorAll('#rcl [data-room]')].slice(4);extra.forEach(b=>b.remove());
+}
+function setPhase(code,ph){
+  const list=LS.get('recent',[]);const r=list.find(x=>x.code===code);
+  if(r&&r.phase!==ph){r.phase=ph;LS.set('recent',list)}
 }
 
 /* ───────── 방 ───────── */
@@ -397,7 +420,7 @@ function seatOf(s){return s.players.findIndex(p=>p&&p.id===myId)}
 function remember(s){
   const o=s.players[1-me];
   const list=LS.get('recent',[]).filter(r=>r.code!==roomCode);
-  list.unshift({code:roomCode,at:Date.now(),with:o?`${o.av} ${o.name}`:''});
+  list.unshift({code:roomCode,at:Date.now(),with:o?`${o.av} ${o.name}`:'',phase:s.phase});
   LS.set('recent',list.slice(0,20));
 }
 function cacheGames(code,s){
@@ -410,6 +433,7 @@ function onState(s){
   if(!roomCode) return;
   if(!s){toast('그런 방이 없어요. 방 번호를 확인해 주세요.','bad');showHome();return}
   state=s;me=seatOf(s);
+  if(seatOf(s)>=0) setPhase(roomCode,s.phase);
   cacheGames(roomCode,s);
   if(me<0){
     if(!s.players[1]&&s.phase==='lobby'){
@@ -455,12 +479,21 @@ function showSeatPicker(s){
 }
 
 /* ───────── 동작 (모두 runTransaction 안에서 검사) ───────── */
-function canAct(x){return x.phase==='play'&&x.turn===me&&!x.paused}
+function canAct(x){return x.phase==='play'&&!x.paused&&(x.turn===me||x.step==='setup')}
 async function act(kind,arg){
   if(busy) return;busy=true;
   const r=await mut(x=>{
     if(!canAct(x)) return false;
     const P=x.players[me],O=x.players[1-me];
+    if(kind==='setup'){
+      if(x.step!=='setup'||!(P.stash||[]).length) return false;
+      const t=P.stash.shift();
+      placeTile(P.row,t,false,Math.max(0,Math.min(arg,P.row.length)));
+      event(x,{k:'setup',p:me});
+      if(!x.players.some(Q=>(Q.stash||[]).length)) x.step=x.pool.length?'draw':'guess';
+      return;
+    }
+    if(x.turn!==me) return false;
     if(kind==='draw'){
       if(x.step!=='draw') return false;
       const c=arg,opts=x.pool.filter(t=>colr(t)===c);
@@ -515,24 +548,6 @@ async function act(kind,arg){
   return r;
 }
 
-/* ───────── 추리 도우미: 이 숨은 타일이 될 수 있는 숫자 ───────── */
-function candidates(s,i){
-  const O=s.players[1-me],P=s.players[me],cell=O.row[i];
-  const c=colr(cell.t);
-  const known=new Set();
-  P.row.forEach(x=>known.add(x.t));
-  if(s.pending!=null&&s.turn===me) known.add(s.pending);
-  s.players.forEach(Q=>Q.row.forEach(x=>{if(x.open) known.add(x.t)}));
-  const wrong=new Set(s.wrong[String(cell.t)]||[]);
-  let lo=-1,hi=99;
-  for(let k=i-1;k>=0;k--){const x=O.row[k];if(x.open&&!isStar(x.t)){lo=x.t;break}}
-  for(let k=i+1;k<O.row.length;k++){const x=O.row[k];if(x.open&&!isStar(x.t)){hi=x.t;break}}
-  const out=[];
-  for(let n=0;n<12;n++){const t=n*2+c;if(t>lo&&t<hi&&!known.has(t)&&!wrong.has(n)) out.push(n)}
-  if(s.settings.star&&!known.has(24+c)&&!wrong.has('S')) out.push('S');
-  return out;
-}
-
 /* ───────── 그리기 ───────── */
 function render(){
   const s=state;if(!s) return;
@@ -554,7 +569,6 @@ function renderLobby(){
       <div style="text-align:left;margin-top:10px">
         <div class="opt"><span class="j">처음 받는 타일</span><div class="seg" data-k="hand">${[3,4,5].map(v=>`<button data-v="${v}" class="${st.hand===v?'on':''}">${v}개</button>`).join('')}</div></div>
         <div class="opt"><span class="j">★ 별 타일 (아무 자리나)</span><div class="seg" data-k="star"><button data-v="0" class="${!st.star?'on':''}">빼기</button><button data-v="1" class="${st.star?'on':''}">넣기</button></div></div>
-        <div class="opt"><span class="j">🔍 추리 도우미</span><div class="seg" data-k="helper"><button data-v="1" class="${st.helper?'on':''}">켜기</button><button data-v="0" class="${!st.helper?'on':''}">끄기</button></div></div>
       </div>
       <div class="ovbtns">
         <button class="btn go" id="go" ${o?'':'disabled'} style="font-size:22px;padding:12px 26px">▶ 시작하기</button>
@@ -578,6 +592,10 @@ function sayText(){
   const s=state,O=s.players[1-me];
   if(s.phase==='end') return '게임이 끝났어요!';
   if(s.paused) return '⏸ 잠깐 멈춤';
+  if(s.step==='setup'){
+    if((s.players[me].stash||[]).length) return '받은 <b>★ 별 타일</b>을 놓을 <b>자리</b>를 눌러요';
+    return `${O.av} <b>${esc(O.name)}</b> ★ 자리를 고르는 중<span class="dots"><span>.</span><span>.</span><span>.</span></span>`;
+  }
   if(s.turn!==me){
     const st={draw:'타일을 고르는 중',guess:'내 타일을 추리하는 중',more:'한 번 더 할지 생각하는 중',reveal:'열 타일을 고르는 중',slot:'★ 자리를 고르는 중'}[s.step]||'';
     return `${O.av} <b>${esc(O.name)}</b> ${st}<span class="dots"><span>.</span><span>.</span><span>.</span></span>`;
@@ -606,14 +624,11 @@ function renderGame(){
   const canGuess=myTurn&&s.step==='guess';
   const fxc=(side,t)=>{let c='';if(ev.opp&&ev.opp.side===side&&ev.opp.t===t) c+=' '+ev.opp.cls;if(ev.new&&ev.new.side===side&&ev.new.t===t) c+=' '+(ev.new.cls||'newin');return c};
   // 상대 줄
-  const helper=s.settings.helper;
   $('#oz').innerHTML=`<div class="who ${s.turn!==me&&s.phase==='play'?'turn':''}"><span class="av">${O.av}</span>${esc(O.name)} <span class="cnt">숨은 타일 ${hiddenCount(O)}개</span></div>
     <div class="code-row">${O.row.map((x,i)=>{
       if(x.open) return tileHTML(x.t,{cls:fxc('opp',x.t)});
       const can=canGuess;
-      let cand='';
-      if(helper&&s.phase==='play'){const c=candidates(s,i);cand=`<span class="cand">${c.length===1?'정답은 하나!':'후보 '+c.length}</span>`}
-      return tileHTML(x.t,{show:false,cls:(can?'can':'')+(pick===i?' pick':'')+fxc('opp',x.t),attr:`data-oi="${i}"`}).replace('</div>',cand+'</div>');
+      return tileHTML(x.t,{show:false,cls:(can?'can':'')+(pick===i?' pick':'')+fxc('opp',x.t),attr:`data-oi="${i}"`});
     }).join('')}</div>`;
   document.querySelectorAll('[data-oi]').forEach(el=>el.onclick=()=>{if(!(myTurn&&state.step==='guess')) return;pick=+el.dataset.oi;sfx.tap();renderGame();openNumpad(pick)});
   // 가운데
@@ -621,7 +636,12 @@ function renderGame(){
   const canDraw=myTurn&&s.step==='draw';
   const heap=(c,n)=>`<div class="heap ${canDraw&&n?'can':''} ${n?'':'none'}" data-heap="${c}"><div class="stack">${Array.from({length:Math.min(n,4)},(_,k)=>tileHTML(c?1:0,{show:false,attr:`style="top:${12-k*4}px"`})).join('')}</div>${CNAME[c]} ${n}개</div>`;
   let hold='';
-  if(s.pending!=null){
+  const myStash=s.step==='setup'?(P.stash||[]):[];
+  if(myStash.length){
+    hold=`<div class="hold">받은 별 타일${tileHTML(myStash[0],{cls:'newin'})}<span class="tag">아래에서 놓을 자리를 눌러요</span></div>`;
+  }else if(s.step==='setup'&&(O.stash||[]).length){
+    hold=`<div class="hold">${esc(O.name)}의 별 타일${(O.stash).map(t=>tileHTML(t,{show:false})).join('')}</div>`;
+  }else if(s.pending!=null){
     hold=s.turn===me?`<div class="hold">가져온 타일${tileHTML(s.pending,{cls:'newin'})}<span class="tag">상대는 색깔만 알아요</span></div>`
       :`<div class="hold">${esc(O.name)}의 새 타일${tileHTML(s.pending,{show:false,cls:'newin'})}</div>`;
   }else if(s.phase==='play'&&s.step!=='draw'&&!s.pool.length) hold=`<div class="hold"><span class="tag">더미가 비었어요<br>바로 맞히기!</span></div>`;
@@ -632,7 +652,7 @@ function renderGame(){
   if($('#again')) $('#again').onclick=()=>{sfx.tap();act('more')};
   if($('#stop')) $('#stop').onclick=()=>{sfx.tap();act('stop')};
   // 내 줄
-  const rev=myTurn&&s.step==='reveal',slot=myTurn&&s.step==='slot';
+  const rev=myTurn&&s.step==='reveal',slot=(myTurn&&s.step==='slot')||(s.phase==='play'&&!s.paused&&myStash.length>0);
   let row='';
   P.row.forEach((x,i)=>{
     if(slot) row+=`<div class="gap" data-gap="${i}"></div>`;
@@ -642,7 +662,7 @@ function renderGame(){
   $('#mz').innerHTML=`<div class="code-row">${row}</div>
     <div class="who ${myTurn?'turn':''}"><span class="av">${P.av}</span>${esc(P.name)} (나) <span class="cnt">🔒 숨은 타일 ${hiddenCount(P)}개 · 👀 들킨 타일 ${P.row.length-hiddenCount(P)}개</span></div>`;
   if(rev) document.querySelectorAll('[data-mi]').forEach(el=>el.onclick=()=>{const i=+el.dataset.mi;if(P.row[i].open) return;confirmBox(`이 타일(${valTxt(val(P.row[i].t))})을 열까요?`,'열기',()=>act('reveal',i))});
-  if(slot) document.querySelectorAll('[data-gap]').forEach(el=>el.onclick=()=>{sfx.tap();act('slot',+el.dataset.gap)});
+  if(slot) document.querySelectorAll('[data-gap]').forEach(el=>el.onclick=()=>{sfx.tap();act(myStash.length?'setup':'slot',+el.dataset.gap)});
 }
 
 /* ───────── 덮개 ───────── */
@@ -738,6 +758,7 @@ function showLog(){
       case 'place':return `${who}: 새 타일을 ${e.open?'<b>열어서</b>':'숨겨서'} 놓았어요`;
       case 'reveal':return `${who}: 내 타일 하나를 열었어요`;
       case 'stop':return `${who}: 여기까지!`;
+      case 'setup':return `${who}: ★ 별 타일 자리를 골랐어요`;
       case 'pause':return `${who}: 잠깐 멈춤`;
       case 'resume':return `${who}: 이어 하기`;
       case 'end':return `🏁 게임 끝`;
@@ -782,11 +803,8 @@ function showRules(){
     <li><b>틀리면</b> 가져온 타일을 <b>열어서</b> 놓아요. (더미가 비었으면 내 타일 하나를 열어요)</li></ul>
     <h4>3. 이기는 방법</h4>
     <ul><li>상대의 숨은 타일을 <b>모두 먼저 열면</b> 이겨요!</li></ul>
-    <h4>🔍 추리 도우미</h4>
-    <ul><li>상대 타일 아래 「후보 3」은 그 타일이 될 수 있는 숫자가 3개라는 뜻이에요.</li>
-    <li>내 타일, 열린 타일, 틀린 숫자, 양옆 숫자를 보고 저절로 세어 줘요.</li></ul>
     <h4>★ 별 타일 (넣기를 골랐을 때)</h4>
-    <ul><li>별 타일은 순서와 상관없이 <b>아무 자리에나</b> 놓을 수 있어요. 맞힐 때는 「★」를 골라요.</li></ul>
+    <ul><li>별 타일은 순서와 상관없이 <b>내가 고른 자리</b>에 놓아요. 처음에 받았을 때도, 더미에서 가져왔을 때도 자리를 직접 골라요.</li><li>상대의 별 타일을 맞힐 때는 「★」를 골라요.</li></ul>
     <div class="ovbtns"><button class="btn go" id="x">알겠어요!</button></div></div>`);
   o.querySelector('#x').onclick=()=>o.remove();
 }

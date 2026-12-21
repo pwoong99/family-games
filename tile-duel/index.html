@@ -181,7 +181,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(28px,5vw,40px);margin:6px 0 2
 <div id="app"></div>
 <div id="toast"></div>
 <script type="module">
-const VER='v1.12';
+const VER='v1.13';
 const CFG={apiKey:"AIzaSyD4CIUitbAtrNVc9rwnojFrTPlljwzp1l4",authDomain:"webapp-hub-64b0d.firebaseapp.com",projectId:"webapp-hub-64b0d",storageBucket:"webapp-hub-64b0d.firebasestorage.app",messagingSenderId:"114748294567",appId:"1:114748294567:web:306ff643b1c06c282fe282"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const COL='tileDuel_rooms';
@@ -404,7 +404,8 @@ function tileHTML(id,cls=''){
 }
 function showHome(){
   leaveRoom(false);
-  const recent=LS.get('recent',[]).slice(0,4);
+  // 이어서 하기: 하다가 멈춘(게임 중인) 방만. 기록 없는 예전 방은 저장소에서 확인해요
+  const recent=LS.get('recent',[]).filter(r=>r.phase==='play'||r.phase==null).slice(0,6);
   $('#app').innerHTML=`<div class="home">
     <div class="logo">${tileHTML(6)}${tileHTML(19)}${tileHTML(32)}${tileHTML(104)}</div>
     <h1>알록달록 숫자 타일 대결</h1>
@@ -421,7 +422,7 @@ function showHome(){
         <input class="inp code" id="cd" inputmode="numeric" maxlength="4" placeholder="0000">
         <button class="btn sky" id="jn" style="flex:1">🚪 방 번호로 들어가기</button>
       </div>
-      ${recent.length?`<div style="margin-top:16px;font-family:Jua;color:var(--soft)">이어서 하기</div><div class="recent">${recent.map(r=>`<button data-room="${r.code}"><span class="j">방 ${r.code}</span><span style="color:var(--soft);font-size:14px">${esc(r.with||'')} · ${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span></button>`).join('')}</div>`:''}
+      ${recent.length?`<div id="rch" style="margin-top:16px;font-family:Jua;color:var(--soft)">이어서 하기</div><div class="recent" id="rcl">${recent.map(r=>`<button data-room="${r.code}"><span class="j">방 ${r.code}</span><span style="color:var(--soft);font-size:14px">${esc(r.with||'')} · ${new Date(r.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span></button>`).join('')}</div>`:''}
     </div>
     <div class="row" style="margin-top:16px"><button class="btn sm yel" id="rec">📜 대전 기록</button><button class="btn sm" id="rl">❓ 놀이 방법</button><button class="btn sm" id="fs">⛶ 전체 화면</button><a class="btn sm" href="../" style="text-decoration:none">🎲 게임 모음</a></div>
     <div class="maker">${VER} · 만든이 푸르이든</div>
@@ -435,6 +436,23 @@ function showHome(){
   $('#cd').onkeydown=e=>{if(e.key==='Enter') $('#jn').click()};
   document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{if(need()) enterRoom(b.dataset.room)});
   $('#rl').onclick=showRules;$('#fs').onclick=toggleFS;$('#rec').onclick=()=>showRecords(null);
+  checkRecent();
+}
+// 이어서 하기 목록의 방이 정말 게임 중인지 저장소에서 확인 (끝났거나 대기실이면 목록에서 빼요)
+async function checkRecent(){
+  const btns=[...document.querySelectorAll('#rcl [data-room]')];
+  await Promise.all(btns.map(async b=>{
+    const code=b.dataset.room;let ph=null;
+    try{const s=await BE.getOnce(code);ph=s?s.phase:'gone'}catch(e){return}
+    setPhase(code,ph);
+    if(ph!=='play') b.remove();
+  }));
+  if(!document.querySelector('#rcl [data-room]')){const h=$('#rch'),l=$('#rcl');if(h) h.remove();if(l) l.remove()}
+  const extra=[...document.querySelectorAll('#rcl [data-room]')].slice(4);extra.forEach(b=>b.remove());
+}
+function setPhase(code,ph){
+  const list=LS.get('recent',[]);const r=list.find(x=>x.code===code);
+  if(r&&r.phase!==ph){r.phase=ph;LS.set('recent',list)}
 }
 function toggleFS(){try{if(document.fullscreenElement) document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}}
 
@@ -461,7 +479,7 @@ function seatOf(s){return s.players.findIndex(p=>p&&p.id===myId)}
 function remember(s){
   const o=s.players[1-me];
   const list=LS.get('recent',[]).filter(r=>r.code!==roomCode);
-  list.unshift({code:roomCode,at:Date.now(),with:o?`${o.av} ${o.name}`:''});
+  list.unshift({code:roomCode,at:Date.now(),with:o?`${o.av} ${o.name}`:'',phase:s.phase});
   LS.set('recent',list.slice(0,20));
 }
 
@@ -469,6 +487,7 @@ function onState(s){
   if(!roomCode) return;
   if(!s){toast('그런 방이 없어요. 방 번호를 확인해 주세요.','bad');showHome();return}
   state=s;me=seatOf(s);
+  if(seatOf(s)>=0) setPhase(roomCode,s.phase);
   cacheGames(roomCode,s);
   if(me<0){
     if(!s.players[1]&&s.phase==='lobby'){
