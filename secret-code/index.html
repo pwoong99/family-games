@@ -166,7 +166,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(28px,5vw,40px);margin:6px 0 2
 <div id="app"></div>
 <div id="toast"></div>
 <script type="module">
-const VER='v1.0';
+const VER='v1.01';
 const CFG={apiKey:"AIzaSyD4CIUitbAtrNVc9rwnojFrTPlljwzp1l4",authDomain:"webapp-hub-64b0d.firebaseapp.com",projectId:"webapp-hub-64b0d",storageBucket:"webapp-hub-64b0d.firebasestorage.app",messagingSenderId:"114748294567",appId:"1:114748294567:web:306ff643b1c06c282fe282"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const COL='secretCode_rooms';
@@ -656,14 +656,11 @@ function ov(kind,html,{close=true}={}){
 function openNumpad(i){
   const s=state,cell=s.players[1-me].row[i];
   const c=colr(cell.t);
-  const ok=s.settings.helper?new Set(candidates(s,i)):null;
   const nums=[...Array(12).keys()];if(s.settings.star) nums.push('S');
   const o=ov('pad',`<div class="card"><h3>이 ${CNAME[c]} 타일은 무슨 숫자일까요?</h3>
-    ${ok?`<p style="color:var(--soft)">🔍 될 수 없는 숫자에는 ✕ 표시를 했어요</p>`:''}
-    <div class="numpad">${nums.map(n=>{const t=n==='S'?24+c:n*2+c;const no=ok&&!ok.has(n);return tileHTML(t,{cls:no?'no':'',attr:`data-g="${n}"`})}).join('')}</div>
+    <div class="numpad">${nums.map(n=>{const t=n==='S'?24+c:n*2+c;return tileHTML(t,{attr:`data-g="${n}"`})}).join('')}</div>
     <div class="ovbtns"><button class="btn sm" id="cx">다른 타일 고르기</button></div></div>`);
   o.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{
-    if(el.classList.contains('no')){toast('그 숫자는 될 수 없어요 🔍','bad',1800);return}
     const g=el.dataset.g==='S'?'S':+el.dataset.g;o.remove();act('guess',{i,g});
   });
   o.querySelector('#cx').onclick=()=>{o.remove();pick=-1;renderGame()};
