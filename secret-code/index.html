@@ -165,7 +165,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(28px,5vw,40px);margin:6px 0 2
 <div id="app"></div>
 <div id="toast"></div>
 <script type="module">
-const VER='v1.1';
+const VER='v1.11';
 const CFG={apiKey:"AIzaSyD4CIUitbAtrNVc9rwnojFrTPlljwzp1l4",authDomain:"webapp-hub-64b0d.firebaseapp.com",projectId:"webapp-hub-64b0d",storageBucket:"webapp-hub-64b0d.firebasestorage.app",messagingSenderId:"114748294567",appId:"1:114748294567:web:306ff643b1c06c282fe282"};
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const COL='secretCode_rooms';
@@ -211,12 +211,12 @@ function placeTile(row,t,open,pos){
 /* ───────── 게임 상태 ───────── */
 function freshPlayer(){return {id:myId,name:profile.name||'나',av:profile.av,row:[]}}
 function newRoomState(){
-  return {phase:'lobby',settings:{star:false,hand:4},players:[freshPlayer(),null],pool:[],turn:0,step:'draw',pending:null,starOpen:false,
+  return {phase:'lobby',settings:{star:true,hand:4},players:[freshPlayer(),null],pool:[],turn:0,step:'draw',pending:null,starOpen:false,
     wrong:{},log:[],ev:null,evNo:0,stats:[[0,0],[0,0]],gameNo:0,startAt:0,pausedMs:0,paused:null,games:[],result:null,firstNext:-1,createdAt:Date.now()};
 }
 function event(s,e){s.evNo=(s.evNo||0)+1;s.ev={...e,no:s.evNo};s.log.unshift({...e,no:s.evNo,at:Date.now()});s.log=s.log.slice(0,40)}
 function deal(s){
-  const all=[...Array(24).keys()];if(s.settings.star) all.push(24,25);
+  const all=[...Array(24).keys()];all.push(24,25);
   shuffle(all);
   s.players.forEach(P=>{
     P.row=[];
@@ -568,7 +568,6 @@ function renderLobby(){
       ${o?'':`<div class="j" style="color:var(--soft)">친구를 기다리는 중<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>`}
       <div style="text-align:left;margin-top:10px">
         <div class="opt"><span class="j">처음 받는 타일</span><div class="seg" data-k="hand">${[3,4,5].map(v=>`<button data-v="${v}" class="${st.hand===v?'on':''}">${v}개</button>`).join('')}</div></div>
-        <div class="opt"><span class="j">★ 별 타일 (아무 자리나)</span><div class="seg" data-k="star"><button data-v="0" class="${!st.star?'on':''}">빼기</button><button data-v="1" class="${st.star?'on':''}">넣기</button></div></div>
       </div>
       <div class="ovbtns">
         <button class="btn go" id="go" ${o?'':'disabled'} style="font-size:22px;padding:12px 26px">▶ 시작하기</button>
@@ -676,7 +675,7 @@ function ov(kind,html,{close=true}={}){
 function openNumpad(i){
   const s=state,cell=s.players[1-me].row[i];
   const c=colr(cell.t);
-  const nums=[...Array(12).keys()];if(s.settings.star) nums.push('S');
+  const nums=[...Array(12).keys(),'S'];
   const o=ov('pad',`<div class="card"><h3>이 ${CNAME[c]} 타일은 무슨 숫자일까요?</h3>
     <div class="numpad">${nums.map(n=>{const t=n==='S'?24+c:n*2+c;return tileHTML(t,{attr:`data-g="${n}"`})}).join('')}</div>
     <div class="ovbtns"><button class="btn sm" id="cx">다른 타일 고르기</button></div></div>`);
@@ -803,7 +802,7 @@ function showRules(){
     <li><b>틀리면</b> 가져온 타일을 <b>열어서</b> 놓아요. (더미가 비었으면 내 타일 하나를 열어요)</li></ul>
     <h4>3. 이기는 방법</h4>
     <ul><li>상대의 숨은 타일을 <b>모두 먼저 열면</b> 이겨요!</li></ul>
-    <h4>★ 별 타일 (넣기를 골랐을 때)</h4>
+    <h4>★ 별 타일</h4>
     <ul><li>별 타일은 순서와 상관없이 <b>내가 고른 자리</b>에 놓아요. 처음에 받았을 때도, 더미에서 가져왔을 때도 자리를 직접 골라요.</li><li>상대의 별 타일을 맞힐 때는 「★」를 골라요.</li></ul>
     <div class="ovbtns"><button class="btn go" id="x">알겠어요!</button></div></div>`);
   o.querySelector('#x').onclick=()=>o.remove();
