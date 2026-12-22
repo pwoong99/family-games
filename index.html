@@ -19,7 +19,7 @@ main{max-width:980px;margin:0 auto;padding:clamp(24px,5vh,56px) 18px 40px;displa
 h1{font-family:Jua;font-weight:400;font-size:clamp(32px,5.5vw,48px);margin:8px 0 2px;text-align:center}
 .sub{color:var(--soft);margin:0 0 26px;text-align:center;font-size:18px}
 .hello{font-family:Jua;font-size:20px;color:var(--pink);margin-bottom:6px;min-height:1em}
-.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;width:100%;max-width:700px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
 @media (max-width:760px){.shelf{grid-template-columns:1fr}}
 .box{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 7px 0 #f0dccd,0 12px 30px rgba(180,120,90,.14);transition:transform .12s}
 .box:active{transform:translateY(5px);box-shadow:0 2px 0 #f0dccd}
@@ -68,6 +68,13 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(32px,5.5vw,48px);margin:8px 0
         <div><span class="chip">2명</span><span class="chip">각자 태블릿</span></div>
         <div class="go" style="color:#ff6f98">놀러 가기 →</div></div>
     </a>
+    <a class="box" href="./code-7a3ee404/">
+      <div class="art a2"><div class="k b">3</div><div class="k w q">?</div><div class="k b q">?</div><div class="k w">10</div></div>
+      <div class="info"><h2>비밀 숫자 코드</h2>
+        <p>숨어 있는 검정·하양 숫자를 추리해서 상대 코드를 먼저 다 열어요</p>
+        <div><span class="chip">2명</span><span class="chip">각자 태블릿</span><span class="chip">★ 별 타일</span></div>
+        <div class="go" style="color:#6b5aa6">놀러 가기 →</div></div>
+    </a>
     <a class="box" href="https://script.google.com/macros/s/AKfycbx53EQAYuJuPymCXY9a0xC_aw0uVeq0B-r23uNVWERw_zoq-545ew8VVo2vshXeqXxZQg/exec" target="_blank" rel="noopener">
       <div class="art a3"><span class="ext">새 창</span><div class="yut"></div><div class="yut f"></div><div class="yut"></div><div class="yut"></div></div>
       <div class="info"><h2>오윤슬 윷놀이</h2>
@@ -76,7 +83,7 @@ h1{font-family:Jua;font-weight:400;font-size:clamp(32px,5.5vw,48px);margin:8px 0
         <div class="go" style="color:#1f9a62">놀러 가기 →</div></div>
     </a>
   </div>
-  <div class="maker">v1.0 · 만든이 푸르이든</div>
+  <div class="maker">v1.01 · 만든이 푸르이든</div>
 </main>
 <script>
 try{const p=JSON.parse(localStorage.getItem('td_profile')||'null');if(p&&p.name) document.getElementById('hello').textContent=`${p.av||''} ${p.name}, 반가워요!`}catch(e){}
